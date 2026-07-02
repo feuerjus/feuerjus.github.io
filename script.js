@@ -789,11 +789,11 @@ function calculateTripFuel() {
     return v.toFixed(2).replace('.', ',') + ' \u20AC';
   }
 
-  totalEl.textContent = fmt(grandTotal);
-  wearTotalEl.textContent = fmt(wearTotal);
+  totalEl.textContent = fmt(fuelTotal);
+  wearTotalEl.textContent = fmt(grandTotal);
 
   if (persons > 1) {
-    perPersonEl.textContent = fmt(grandPerPerson) + ' per person';
+    perPersonEl.textContent = fmt(fuelTotal / persons) + ' per person';
     perPersonEl.hidden = false;
     wearPerPersonEl.textContent = fmt(wearPerPerson) + ' per person';
     wearPerPersonEl.hidden = false;
