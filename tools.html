@@ -6,6 +6,7 @@
         <button class="tag-btn active" data-tag="all">all</button>
         <button class="tag-btn" data-tag="it">[IT]</button>
         <button class="tag-btn" data-tag="hiking">[hiking]</button>
+        <button class="tag-btn" data-tag="everyday">[everyday]</button>
       </div>
       <input type="text" id="tool-search" class="search-input" placeholder="filter tools..." aria-label="Filter tools">
     </div>
@@ -162,6 +163,49 @@
         </div>
       </div>
     </div>
+    <div class="tile tile-wide" data-tag="everyday">
+      <span class="tile-tag">[everyday]</span>
+      <h3 class="tile-title">trip fuel calculator</h3>
+      <p class="tile-desc">calculate fuel/electricity cost and wear for a trip.</p>
+      <div class="calc-form">
+        <div class="calc-row">
+          <label>distance</label>
+          <div class="input-group">
+            <input type="number" id="fuel-distance" value="100" min="0" step="any" placeholder="distance">
+            <span class="input-unit">km</span>
+          </div>
+        </div>
+        <div class="calc-row">
+          <label>fuel price</label>
+          <div class="input-group">
+            <input type="number" id="fuel-price" value="1.80" min="0" step="any" placeholder="price">
+            <span class="input-unit">€/l or €/kwh</span>
+          </div>
+        </div>
+        <div class="calc-row">
+          <label>consumption</label>
+          <div class="input-group">
+            <input type="number" id="fuel-consumption" value="7" min="0" step="any" placeholder="consumption">
+            <span class="input-unit">l or kwh / 100km</span>
+          </div>
+        </div>
+        <div class="calc-row">
+          <label>persons</label>
+          <div class="input-group">
+            <input type="number" id="fuel-persons" value="1" min="1" step="1" placeholder="persons">
+          </div>
+        </div>
+        <div class="calc-result" id="fuel-result">
+          <span class="result-value" id="fuel-total"></span>
+          <span class="result-sub" id="fuel-per-person"></span>
+        </div>
+        <div class="calc-result fuel-wear" id="fuel-wear-result">
+          <span class="fuel-wear-line" id="fuel-wear-total"></span>
+          <span class="fuel-wear-line" id="fuel-wear-per-person"></span>
+        </div>
+        <button class="fuel-info-btn" id="fuel-info-btn">example consumptions</button>
+      </div>
+    </div>
   </div>
 
   <div id="compass-modal" class="compass-modal-overlay" hidden>
@@ -181,6 +225,41 @@
         <div class="compass-heading" id="compass-heading">--° ---</div>
         <div class="compass-error" id="compass-error" hidden>error: no compass sensor detected on this device.</div>
       </div>
+    </div>
+  </div>
+  <div id="fuel-modal" class="fuel-modal-overlay" hidden>
+    <div class="fuel-modal">
+      <button id="fuel-modal-close" class="fuel-modal-close" aria-label="Close">&times;</button>
+      <table class="fuel-table">
+        <thead>
+          <tr>
+            <th>car class</th>
+            <th>petrol (l/100km)</th>
+            <th>diesel (l/100km)</th>
+            <th>electricity (kwh/100km)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>small car</td>
+            <td>5.8</td>
+            <td>4.7</td>
+            <td>15</td>
+          </tr>
+          <tr>
+            <td>mid-size car</td>
+            <td>7</td>
+            <td>5.5</td>
+            <td>18</td>
+          </tr>
+          <tr>
+            <td>van</td>
+            <td>9.5</td>
+            <td>7.5</td>
+            <td>27</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </div>

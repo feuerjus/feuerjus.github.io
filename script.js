@@ -42,6 +42,8 @@ function setupTab(tabName) {
     setupFileHasher();
     setupCompass();
     setupHikingCalculator();
+    setupTripFuelCalculator();
+    setupFuelConsumptionModal();
   }
 }
 
@@ -731,4 +733,78 @@ function arrayBufferToHex(buffer) {
     hex += (b >>> 4).toString(16) + (b & 0x0F).toString(16);
   }
   return hex;
+}
+
+/* ---- Trip Fuel Calculator ---- */
+function setupTripFuelCalculator() {
+  const ids = ['fuel-distance', 'fuel-price', 'fuel-consumption', 'fuel-persons'];
+  ids.forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', calculateTripFuel);
+    }
+  });
+  calculateTripFuel();
+}
+
+function calculateTripFuel() {
+  const distance = parseFloat(document.getElementById('fuel-distance').value);
+  const price = parseFloat(document.getElementById('fuel-price').value);
+  const consumption = parseFloat(document.getElementById('fuel-consumption').value);
+  const persons = parseInt(document.getElementById('fuel-persons').value, 10) || 1;
+
+  const totalEl = document.getElementById('fuel-total');
+  const perPersonEl = document.getElementById('fuel-per-person');
+  const wearTotalEl = document.getElementById('fuel-wear-total');
+  const wearPerPersonEl = document.getElementById('fuel-wear-per-person');
+
+  if (isNaN(distance) || isNaN(price) || isNaN(consumption) || distance < 0 || price < 0 || consumption < 0 || persons < 1) {
+    totalEl.textContent = 'invalid input';
+    perPersonEl.textContent = '';
+    wearTotalEl.textContent = '';
+    wearPerPersonEl.textContent = '';
+    return;
+  }
+
+  if (distance === 0 && price === 0 && consumption === 0) {
+    totalEl.textContent = '\u2014';
+    perPersonEl.textContent = '';
+    wearTotalEl.textContent = '';
+    wearPerPersonEl.textContent = '';
+    return;
+  }
+
+  const fuelTotal = (distance / 100) * consumption * price;
+  const fuelPerPerson = fuelTotal / persons;
+  const wearRate = 0.15;
+  const wearTotal = distance * wearRate;
+  const wearPerPerson = wearTotal / persons;
+
+  function fmt(v) {
+    return v.toFixed(2).replace('.', ',') + ' \u20AC';
+  }
+
+  totalEl.textContent = fmt(fuelTotal);
+  perPersonEl.textContent = fmt(fuelPerPerson) + ' per person';
+  wearTotalEl.textContent = 'wear: ' + fmt(wearTotal);
+  wearPerPersonEl.textContent = fmt(wearPerPerson) + ' per person';
+}
+
+function setupFuelConsumptionModal() {
+  const infoBtn = document.getElementById('fuel-info-btn');
+  const modal = document.getElementById('fuel-modal');
+  const closeBtn = document.getElementById('fuel-modal-close');
+  if (!infoBtn || !modal || !closeBtn) return;
+
+  infoBtn.addEventListener('click', function () {
+    modal.hidden = false;
+  });
+
+  closeBtn.addEventListener('click', function () {
+    modal.hidden = true;
+  });
+
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) modal.hidden = true;
+  });
 }
