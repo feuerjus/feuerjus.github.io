@@ -761,16 +761,20 @@ function calculateTripFuel() {
   if (isNaN(distance) || isNaN(price) || isNaN(consumption) || distance < 0 || price < 0 || consumption < 0 || persons < 1) {
     totalEl.textContent = 'invalid input';
     perPersonEl.textContent = '';
+    perPersonEl.hidden = true;
     wearTotalEl.textContent = '';
     wearPerPersonEl.textContent = '';
+    wearPerPersonEl.hidden = true;
     return;
   }
 
   if (distance === 0 && price === 0 && consumption === 0) {
     totalEl.textContent = '\u2014';
     perPersonEl.textContent = '';
+    perPersonEl.hidden = true;
     wearTotalEl.textContent = '';
     wearPerPersonEl.textContent = '';
+    wearPerPersonEl.hidden = true;
     return;
   }
 
@@ -785,9 +789,19 @@ function calculateTripFuel() {
   }
 
   totalEl.textContent = fmt(fuelTotal);
-  perPersonEl.textContent = fmt(fuelPerPerson) + ' per person';
-  wearTotalEl.textContent = 'wear: ' + fmt(wearTotal);
-  wearPerPersonEl.textContent = fmt(wearPerPerson) + ' per person';
+  wearTotalEl.textContent = fmt(wearTotal);
+
+  if (persons > 1) {
+    perPersonEl.textContent = fmt(fuelPerPerson) + ' per person';
+    perPersonEl.hidden = false;
+    wearPerPersonEl.textContent = fmt(wearPerPerson) + ' per person';
+    wearPerPersonEl.hidden = false;
+  } else {
+    perPersonEl.textContent = '';
+    perPersonEl.hidden = true;
+    wearPerPersonEl.textContent = '';
+    wearPerPersonEl.hidden = true;
+  }
 }
 
 function setupFuelConsumptionModal() {

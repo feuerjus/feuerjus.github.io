@@ -167,7 +167,8 @@
       <span class="tile-tag">[everyday]</span>
       <h3 class="tile-title">trip fuel calculator</h3>
       <p class="tile-desc">calculate fuel/electricity cost and wear for a trip.</p>
-      <div class="calc-form">
+      <button class="fuel-info-btn" id="fuel-info-btn">example consumptions</button>
+      <div class="calc-form fuel-calc">
         <div class="calc-row">
           <label>distance</label>
           <div class="input-group">
@@ -179,14 +180,14 @@
           <label>fuel price</label>
           <div class="input-group">
             <input type="number" id="fuel-price" value="1.80" min="0" step="any" placeholder="price">
-            <span class="input-unit">€/l or €/kwh</span>
+            <span class="input-unit">€/l</span>
           </div>
         </div>
         <div class="calc-row">
           <label>consumption</label>
           <div class="input-group">
             <input type="number" id="fuel-consumption" value="7" min="0" step="any" placeholder="consumption">
-            <span class="input-unit">l or kwh / 100km</span>
+            <span class="input-unit">l/100km</span>
           </div>
         </div>
         <div class="calc-row">
@@ -197,13 +198,13 @@
         </div>
         <div class="calc-result" id="fuel-result">
           <span class="result-value" id="fuel-total"></span>
-          <span class="result-sub" id="fuel-per-person"></span>
+          <span class="result-sub" id="fuel-per-person" hidden></span>
         </div>
-        <div class="calc-result fuel-wear" id="fuel-wear-result">
-          <span class="fuel-wear-line" id="fuel-wear-total"></span>
-          <span class="fuel-wear-line" id="fuel-wear-per-person"></span>
+        <div class="calc-result" id="fuel-wear-result">
+          <span class="result-value" id="fuel-wear-total"></span>
+          <span class="fuel-wear-hint">(+ 15ct/km wear and tear)</span>
+          <span class="result-sub" id="fuel-wear-per-person" hidden></span>
         </div>
-        <button class="fuel-info-btn" id="fuel-info-btn">example consumptions</button>
       </div>
     </div>
   </div>
