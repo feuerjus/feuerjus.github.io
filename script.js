@@ -576,7 +576,7 @@ function setupCompass() {
 
     var dir = getDirection(h);
     errorEl.hidden = true;
-    ring.style.transform = 'rotate(' + currentAngle + 'deg)';
+    ring.style.transform = 'rotate(' + (-currentAngle) + 'deg)';
     headingEl.textContent = h + '\u00B0 ' + dir;
   }
 
@@ -588,7 +588,7 @@ function setupCompass() {
     if (event.webkitCompassHeading != null) {
       heading = event.webkitCompassHeading;
     } else if (event.absolute && event.alpha != null) {
-      heading = event.alpha;
+      heading = (360 - event.alpha) % 360;
     }
 
     if (heading == null) return;
