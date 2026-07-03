@@ -783,8 +783,6 @@ function calculateTripFuel() {
   const wearTotal = distance * wearRate;
   const grandTotal = fuelTotal + wearTotal;
   const grandPerPerson = grandTotal / persons;
-  const wearPerPerson = wearTotal / persons;
-
   function fmt(v) {
     return v.toFixed(2).replace('.', ',') + ' \u20AC';
   }
@@ -795,7 +793,7 @@ function calculateTripFuel() {
   if (persons > 1) {
     perPersonEl.textContent = fmt(fuelTotal / persons) + ' per person';
     perPersonEl.hidden = false;
-    wearPerPersonEl.textContent = fmt(wearPerPerson) + ' per person';
+    wearPerPersonEl.textContent = fmt(grandTotal / persons) + ' per person';
     wearPerPersonEl.hidden = false;
   } else {
     perPersonEl.textContent = '';
