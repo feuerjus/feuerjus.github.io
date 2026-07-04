@@ -1362,6 +1362,217 @@ a:hover {
   background: var(--surface-hover);
 }
 
+/* ---- Sunrise/Sunset Calculator ---- */
+.sun-calc {
+  max-width: 500px;
+}
+
+.sun-inputs-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.sun-inputs-row .calc-row {
+  flex: 1;
+}
+
+.sun-inputs-row input {
+  font-family: var(--font);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+
+.sun-inputs-row input:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 1px var(--amber-glow), 0 0 6px var(--amber-glow);
+}
+
+.sun-date-btn {
+  font-size: 1rem;
+  padding: 0.4rem 0.7rem;
+  line-height: 1;
+}
+
+.sun-display {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sun-result {
+  flex: 1;
+  min-width: 180px;
+  padding: 0.75rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.sun-time {
+  font-size: 1.4rem;
+}
+
+.sun-time::before {
+  content: '> ';
+  color: var(--amber-dim);
+  font-size: 1.4rem;
+}
+
+.sun-start {
+  font-size: 0.72rem;
+}
+
+/* ---- Datepicker Modal ---- */
+.datepicker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  padding: 1rem;
+}
+
+.datepicker-overlay[hidden] {
+  display: none;
+}
+
+.datepicker-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  max-width: 380px;
+  width: 100%;
+  position: relative;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.datepicker-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.4rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.25rem;
+  transition: color 0.2s;
+  font-family: var(--font);
+}
+
+.datepicker-close:hover {
+  color: var(--amber);
+}
+
+.datepicker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-right: 1.5rem;
+}
+
+.datepicker-title {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--text-bright);
+  font-weight: 700;
+}
+
+.datepicker-nav {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1;
+  transition: color 0.2s, border-color 0.2s;
+  font-family: var(--font);
+}
+
+.datepicker-nav:hover {
+  color: var(--amber);
+  border-color: var(--amber-dim);
+}
+
+.datepicker-grid {
+  display: grid;
+  grid-template-columns: auto repeat(7, 1fr);
+  gap: 2px;
+  font-size: 0.78rem;
+}
+
+.datepicker-grid .dp-weeknum {
+  color: var(--amber-dim);
+  font-weight: 700;
+  font-size: 0.68rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  min-width: 1.6rem;
+}
+
+.datepicker-grid .dp-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 600;
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+.datepicker-grid .dp-day:hover {
+  background: var(--surface-hover);
+  color: var(--amber);
+}
+
+.datepicker-grid .dp-day.dp-other {
+  color: var(--text-dim);
+  opacity: 0.4;
+}
+
+.datepicker-grid .dp-day.dp-today {
+  border: 1px solid var(--amber-dim);
+}
+
+.datepicker-grid .dp-day.dp-selected {
+  background: var(--amber);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.datepicker-grid .dp-header-cell {
+  font-weight: 700;
+  color: var(--text-dim);
+  font-size: 0.68rem;
+  text-align: center;
+  padding: 0.25rem;
+}
+
 /* ---- Responsive ---- */
 @media (max-width: 640px) {
   .site-header {
@@ -1422,6 +1633,15 @@ a:hover {
 
   .subnet-results {
     grid-template-columns: 1fr;
+  }
+
+  .sun-inputs-row {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .sun-display {
+    flex-direction: column;
   }
 
   .phonetic-table {

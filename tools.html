@@ -163,6 +163,40 @@
         </div>
       </div>
     </div>
+    <div class="tile tile-wide" data-tag="hiking">
+      <span class="tile-tag">[hiking]</span>
+      <h3 class="tile-title">sunrise/sunset calculator</h3>
+      <p class="tile-desc">calculate sunrise and sunset times based on location and date.</p>
+      <div class="calc-form sun-calc">
+        <div class="sun-inputs-row">
+          <div class="calc-row">
+            <label>latitude</label>
+            <input type="text" id="sun-lat" value="50.93" placeholder="lat">
+          </div>
+          <div class="calc-row">
+            <label>longitude</label>
+            <input type="text" id="sun-lon" value="11.59" placeholder="lon">
+          </div>
+        </div>
+        <div class="calc-row">
+          <label>date</label>
+          <div class="input-group">
+            <input type="text" id="sun-date" placeholder="dd.mm.yyyy">
+            <button id="sun-date-btn" class="calc-btn sun-date-btn">&#x1F4C5;</button>
+          </div>
+        </div>
+        <div class="sun-display">
+          <div class="sun-result">
+            <span class="result-value sun-time" id="sun-sunrise">_</span>
+            <span class="result-sub sun-start" id="sun-sunrise-start"></span>
+          </div>
+          <div class="sun-result">
+            <span class="result-value sun-time" id="sun-sunset">_</span>
+            <span class="result-sub sun-start" id="sun-sunset-start"></span>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="tile tile-wide" data-tag="everyday">
       <span class="tile-tag">[everyday]</span>
       <h3 class="tile-title">trip fuel calculator</h3>
@@ -261,6 +295,17 @@
           </tr>
         </tbody>
       </table>
+    </div>
+  </div>
+  <div id="datepicker-modal" class="datepicker-overlay" hidden>
+    <div class="datepicker-modal">
+      <button id="datepicker-close" class="datepicker-close" aria-label="close">&times;</button>
+      <div class="datepicker-header">
+        <button id="datepicker-prev" class="datepicker-nav">&#9664;</button>
+        <span id="datepicker-title" class="datepicker-title"></span>
+        <button id="datepicker-next" class="datepicker-nav">&#9654;</button>
+      </div>
+      <div class="datepicker-grid" id="datepicker-grid"></div>
     </div>
   </div>
 </div>

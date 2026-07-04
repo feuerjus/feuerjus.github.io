@@ -42,6 +42,7 @@ function setupTab(tabName) {
     setupFileHasher();
     setupCompass();
     setupHikingCalculator();
+    setupSunriseSunset();
     setupTripFuelCalculator();
     setupFuelConsumptionModal();
   }
@@ -718,6 +719,303 @@ function calculateHikingTime() {
 
   netEl.textContent = formatTime(netHours);
   realisticEl.textContent = formatTime(realisticHours) + ' (+20 % for breaks)';
+}
+
+/* ---- Sunrise/Sunset Calculator ---- */
+var dpSelectedDate = null;
+var dpViewYear = null;
+var dpViewMonth = null;
+
+function setupSunriseSunset() {
+  var ids = ['sun-lat', 'sun-lon', 'sun-date'];
+  ids.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', calculateSunriseSunset);
+    }
+  });
+
+  var today = new Date();
+  var dd = String(today.getDate()).padStart(2, '0');
+  var mm = String(today.getMonth() + 1).padStart(2, '0');
+  var yyyy = today.getFullYear();
+  var dateInput = document.getElementById('sun-date');
+  if (dateInput) {
+    dateInput.value = dd + '.' + mm + '.' + yyyy;
+  }
+
+  dpViewYear = yyyy;
+  dpViewMonth = today.getMonth();
+
+  var dateBtn = document.getElementById('sun-date-btn');
+  if (dateBtn) {
+    dateBtn.addEventListener('click', openDatepicker);
+  }
+
+  setupDatepickerNav();
+  calculateSunriseSunset();
+}
+
+function calculateSunriseSunset() {
+  var lat = parseFloat(document.getElementById('sun-lat').value);
+  var lon = parseFloat(document.getElementById('sun-lon').value);
+  var dateStr = document.getElementById('sun-date').value.trim();
+
+  var sunriseEl = document.getElementById('sun-sunrise');
+  var sunsetEl = document.getElementById('sun-sunset');
+  var sunriseStartEl = document.getElementById('sun-sunrise-start');
+  var sunsetStartEl = document.getElementById('sun-sunset-start');
+
+  var parts = dateStr.split('.');
+  if (parts.length !== 3 || isNaN(lat) || isNaN(lon)) {
+    sunriseEl.textContent = 'invalid input';
+    sunsetEl.textContent = '';
+    sunriseStartEl.textContent = '';
+    sunsetStartEl.textContent = '';
+    return;
+  }
+
+  var day = parseInt(parts[0], 10);
+  var month = parseInt(parts[1], 10) - 1;
+  var year = parseInt(parts[2], 10);
+
+  if (isNaN(day) || isNaN(month) || isNaN(year) || month < 0 || month > 11 || day < 1 || day > 31) {
+    sunriseEl.textContent = 'invalid date';
+    sunsetEl.textContent = '';
+    sunriseStartEl.textContent = '';
+    sunsetStartEl.textContent = '';
+    return;
+  }
+
+  var date = new Date(year, month, day);
+  var tzOffset = date.getTimezoneOffset();
+
+  var startOfYear = new Date(year, 0, 0);
+  var dayOfYear = Math.floor((date - startOfYear) / (1000 * 60 * 60 * 24));
+
+  var latRad = lat * Math.PI / 180;
+  var gamma = (2 * Math.PI / 365) * (dayOfYear - 1);
+
+  var eqtime = 229.18 * (0.000075
+    + 0.001868 * Math.cos(gamma)
+    - 0.032077 * Math.sin(gamma)
+    - 0.014615 * Math.cos(2 * gamma)
+    - 0.04089 * Math.sin(2 * gamma));
+
+  var decl = 0.006918
+    - 0.399912 * Math.cos(gamma)
+    + 0.070257 * Math.sin(gamma)
+    - 0.006758 * Math.cos(2 * gamma)
+    + 0.000907 * Math.sin(2 * gamma)
+    - 0.002697 * Math.cos(3 * gamma)
+    + 0.00148 * Math.sin(3 * gamma);
+
+  var zenith = 90.833 * Math.PI / 180;
+  var cosHA = (Math.cos(zenith) - Math.sin(latRad) * Math.sin(decl))
+    / (Math.cos(latRad) * Math.cos(decl));
+
+  if (cosHA > 1 || cosHA < -1) {
+    var msg = (cosHA > 1) ? 'sun never rises' : 'sun never sets';
+    sunriseEl.textContent = msg;
+    sunsetEl.textContent = msg;
+    sunriseStartEl.textContent = '';
+    sunsetStartEl.textContent = '';
+    return;
+  }
+
+  var ha = Math.acos(cosHA);
+  var haDeg = ha * 180 / Math.PI;
+  var solarNoon = 720 - 4 * lon - eqtime;
+  var sunriseUTC = solarNoon - haDeg * 4;
+  var sunsetUTC = solarNoon + haDeg * 4;
+
+  var sunriseLocal = sunriseUTC - tzOffset;
+  var sunsetLocal = sunsetUTC - tzOffset;
+
+  function clampMinutes(m) {
+    return ((m % 1440) + 1440) % 1440;
+  }
+
+  sunriseLocal = clampMinutes(sunriseLocal);
+  sunsetLocal = clampMinutes(sunsetLocal);
+
+  function formatHHMM(minutes) {
+    var totalMin = Math.round(minutes);
+    var h = Math.floor(totalMin / 60) % 24;
+    var m = totalMin % 60;
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  }
+
+  sunriseEl.textContent = formatHHMM(sunriseLocal);
+  sunsetEl.textContent = formatHHMM(sunsetLocal);
+
+  var hikeDist = parseFloat(document.getElementById('hike-distance').value);
+  var hikeAsc = parseFloat(document.getElementById('hike-ascent').value);
+  var hikeDesc = parseFloat(document.getElementById('hike-descent').value);
+
+  function getHikingMinutes(dist, ascent, descent) {
+    if (isNaN(dist) || isNaN(ascent) || isNaN(descent) || dist < 0 || ascent < 0 || descent < 0) return null;
+    if (dist === 0 && ascent === 0 && descent === 0) return null;
+    var timeH = dist / 4;
+    var timeV = ascent / 300 + descent / 500;
+    var netHours = Math.max(timeH, timeV) + Math.min(timeH, timeV) / 2;
+    var realisticHours = netHours * 1.2;
+    return { net: netHours * 60, realistic: realisticHours * 60 };
+  }
+
+  var hike = getHikingMinutes(hikeDist, hikeAsc, hikeDesc);
+
+  function formatStartInfo(sunMinutes, label) {
+    if (hike === null) return '';
+    var netStart = ((sunMinutes - hike.net) % 1440 + 1440) % 1440;
+    var realisticStart = ((sunMinutes - hike.realistic) % 1440 + 1440) % 1440;
+    return 'start ' + formatHHMM(netStart) + ' to reach ' + label + ' (or ' + formatHHMM(realisticStart) + ' with breaks)';
+  }
+
+  sunriseStartEl.textContent = formatStartInfo(sunriseLocal, 'sunrise');
+  sunsetStartEl.textContent = formatStartInfo(sunsetLocal, 'sunset');
+}
+
+/* ---- Datepicker with Week Numbers ---- */
+function openDatepicker() {
+  var modal = document.getElementById('datepicker-modal');
+  if (modal) modal.hidden = false;
+
+  var dateStr = document.getElementById('sun-date').value.trim();
+  var parts = dateStr.split('.');
+  if (parts.length === 3) {
+    var y = parseInt(parts[2], 10);
+    var m = parseInt(parts[1], 10) - 1;
+    if (!isNaN(y) && !isNaN(m) && m >= 0 && m <= 11) {
+      dpViewYear = y;
+      dpViewMonth = m;
+    }
+  }
+
+  buildDatepickerGrid();
+}
+
+function buildDatepickerGrid() {
+  var grid = document.getElementById('datepicker-grid');
+  var titleEl = document.getElementById('datepicker-title');
+  if (!grid || !titleEl) return;
+
+  var year = dpViewYear;
+  var month = dpViewMonth;
+
+  var months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  titleEl.textContent = months[month] + ' ' + year;
+
+  var firstDay = new Date(year, month, 1).getDay();
+  firstDay = (firstDay === 0) ? 6 : firstDay - 1;
+
+  var daysInMonth = new Date(year, month + 1, 0).getDate();
+  var daysInPrevMonth = new Date(year, month, 0).getDate();
+
+  var today = new Date();
+
+  var dayNames = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'];
+  var html = '<div class="dp-header-cell"></div>';
+  for (var i = 0; i < 7; i++) {
+    html += '<div class="dp-header-cell">' + dayNames[i] + '</div>';
+  }
+
+  var nextMonthDay = 1;
+  var nextMonth = month === 11 ? 0 : month + 1;
+  var nextYear = month === 11 ? year + 1 : year;
+  var prevMonth = month === 0 ? 11 : month - 1;
+  var prevYear = month === 0 ? year - 1 : year;
+
+  for (var row = 0; row < 6; row++) {
+    var mondayDate = new Date(year, month, row * 7 - firstDay + 1);
+    var weekNum = getISOWeekNumber(mondayDate);
+    html += '<div class="dp-weeknum">' + weekNum + '</div>';
+
+    for (var col = 0; col < 7; col++) {
+      var cellDay = row * 7 + col - firstDay + 1;
+
+      var cellYear, cellMonth, cellDayOfMonth;
+
+      if (cellDay < 1) {
+        cellYear = prevYear;
+        cellMonth = prevMonth;
+        cellDayOfMonth = daysInPrevMonth + cellDay;
+        html += '<div class="dp-day dp-other" data-year="' + cellYear + '" data-month="' + cellMonth + '" data-day="' + cellDayOfMonth + '">' + cellDayOfMonth + '</div>';
+      } else if (cellDay > daysInMonth) {
+        cellYear = nextYear;
+        cellMonth = nextMonth;
+        cellDayOfMonth = nextMonthDay;
+        html += '<div class="dp-day dp-other" data-year="' + cellYear + '" data-month="' + cellMonth + '" data-day="' + cellDayOfMonth + '">' + cellDayOfMonth + '</div>';
+        nextMonthDay++;
+      } else {
+        cellYear = year;
+        cellMonth = month;
+        cellDayOfMonth = cellDay;
+        var classes = 'dp-day';
+        if (cellYear === today.getFullYear() && cellMonth === today.getMonth() && cellDayOfMonth === today.getDate()) {
+          classes += ' dp-today';
+        }
+        if (dpSelectedDate && cellYear === dpSelectedDate.getFullYear() && cellMonth === dpSelectedDate.getMonth() && cellDayOfMonth === dpSelectedDate.getDate()) {
+          classes += ' dp-selected';
+        }
+        html += '<div class="' + classes + '" data-year="' + cellYear + '" data-month="' + cellMonth + '" data-day="' + cellDayOfMonth + '">' + cellDayOfMonth + '</div>';
+      }
+    }
+  }
+
+  grid.innerHTML = html;
+
+  grid.querySelectorAll('.dp-day').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var y = parseInt(this.dataset.year, 10);
+      var m = parseInt(this.dataset.month, 10);
+      var d = parseInt(this.dataset.day, 10);
+      dpSelectedDate = new Date(y, m, d);
+      var dd = String(d).padStart(2, '0');
+      var mm = String(m + 1).padStart(2, '0');
+      document.getElementById('sun-date').value = dd + '.' + mm + '.' + y;
+      document.getElementById('datepicker-modal').hidden = true;
+      calculateSunriseSunset();
+    });
+  });
+}
+
+function getISOWeekNumber(date) {
+  var d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  var dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+
+function setupDatepickerNav() {
+  var prev = document.getElementById('datepicker-prev');
+  var next = document.getElementById('datepicker-next');
+  var close = document.getElementById('datepicker-close');
+  var modal = document.getElementById('datepicker-modal');
+
+  if (prev) {
+    prev.addEventListener('click', function () {
+      dpViewMonth--;
+      if (dpViewMonth < 0) { dpViewMonth = 11; dpViewYear--; }
+      buildDatepickerGrid();
+    });
+  }
+
+  if (next) {
+    next.addEventListener('click', function () {
+      dpViewMonth++;
+      if (dpViewMonth > 11) { dpViewMonth = 0; dpViewYear++; }
+      buildDatepickerGrid();
+    });
+  }
+
+  if (close && modal) {
+    close.addEventListener('click', function () { modal.hidden = true; });
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) modal.hidden = true;
+    });
+  }
 }
 
 async function computeHash(algorithm, buffer) {
