@@ -1400,6 +1400,24 @@ a:hover {
   line-height: 1;
 }
 
+.sun-gps-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.sun-gps-btn {
+  font-size: 0.8rem;
+  padding: 0.4rem 1rem;
+}
+
+.gps-accuracy {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  min-height: 1.2em;
+}
+
 .sun-display {
   display: flex;
   gap: 1rem;

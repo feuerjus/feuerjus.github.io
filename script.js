@@ -43,6 +43,7 @@ function setupTab(tabName) {
     setupCompass();
     setupHikingCalculator();
     setupSunriseSunset();
+    setupSunGpsButton();
     setupTripFuelCalculator();
     setupFuelConsumptionModal();
   }
@@ -876,6 +877,71 @@ function calculateSunriseSunset() {
 
   sunriseStartEl.textContent = formatStartInfo(sunriseLocal, 'sunrise');
   sunsetStartEl.textContent = formatStartInfo(sunsetLocal, 'sunset');
+}
+
+/* ---- GPS Location ---- */
+function setupSunGpsButton() {
+  var btn = document.getElementById('sun-gps-btn');
+  var accEl = document.getElementById('sun-gps-accuracy');
+  if (!btn) return;
+
+  ['sun-lat', 'sun-lon'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', function () {
+        if (accEl) accEl.textContent = '';
+      });
+    }
+  });
+
+  btn.addEventListener('click', function () {
+    if (!navigator.geolocation) {
+      if (accEl) accEl.textContent = '';
+      showMessageModal('geolocation is not supported by your browser');
+      return;
+    }
+
+    if (accEl) accEl.textContent = '';
+    btn.textContent = 'getting location...';
+    btn.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        var lat = pos.coords.latitude.toFixed(4);
+        var lon = pos.coords.longitude.toFixed(4);
+        var acc = pos.coords.accuracy;
+        document.getElementById('sun-lat').value = lat;
+        document.getElementById('sun-lon').value = lon;
+        if (accEl) accEl.textContent = 'accuracy: ±' + Math.round(acc) + ' m';
+        calculateSunriseSunset();
+        btn.textContent = 'get location';
+        btn.disabled = false;
+      },
+      function (err) {
+        var msg = 'unable to get location';
+        switch (err.code) {
+          case err.PERMISSION_DENIED:
+            msg = 'location permission denied';
+            break;
+          case err.POSITION_UNAVAILABLE:
+            msg = 'location unavailable';
+            break;
+          case err.TIMEOUT:
+            msg = 'location request timed out';
+            break;
+        }
+        if (accEl) accEl.textContent = '';
+        showMessageModal(msg);
+        btn.textContent = 'get location';
+        btn.disabled = false;
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 60000
+      }
+    );
+  });
 }
 
 /* ---- Datepicker with Week Numbers ---- */
