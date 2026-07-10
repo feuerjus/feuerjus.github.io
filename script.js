@@ -680,9 +680,11 @@ function setupHikingCalculator() {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener('input', calculateHikingTime);
+      el.addEventListener('input', calculateSunriseSunset);
     }
   });
   calculateHikingTime();
+  calculateSunriseSunset();
 }
 
 function calculateHikingTime() {
