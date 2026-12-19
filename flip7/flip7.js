@@ -5,14 +5,20 @@ var FLIP7_MAX_ARCHIVES = 10;
 var FLIP7_TARGET = 200;
 var flip7State = null;
 
+function flip7FreshState(names) {
+  var players = names && names.length
+    ? names.map(function (name) {
+        return { name: name, scores: [null] };
+      })
+    : [
+        { name: 'player 1', scores: [null] },
+        { name: 'player 2', scores: [null] }
+      ];
+  return { players: players, updated: Date.now() };
+}
+
 function flip7DefaultState() {
-  return {
-    players: [
-      { name: 'player 1', scores: [null] },
-      { name: 'player 2', scores: [null] }
-    ],
-    updated: Date.now()
-  };
+  return flip7FreshState(null);
 }
 
 function flip7SanitizeScore(value) {
@@ -310,10 +316,41 @@ function flip7DeleteArchive(id) {
   flip7RenderHistory();
 }
 
+var flip7WakeLock = null;
+
+function flip7SetWakeStatus(text, active) {
+  var el = document.getElementById('flip7-wake-status');
+  if (!el) return;
+  el.hidden = false;
+  el.textContent = text;
+  el.classList.toggle('flip7-wake-active', !!active);
+}
+
+function flip7RequestWakeLock() {
+  if (!('wakeLock' in navigator) || !navigator.wakeLock.request) {
+    flip7SetWakeStatus('wake lock unavailable', false);
+    return;
+  }
+  navigator.wakeLock.request('screen').then(function (lock) {
+    flip7WakeLock = lock;
+    flip7SetWakeStatus('display stays on', true);
+  }).catch(function () {
+    flip7SetWakeStatus('wake lock unavailable', false);
+  });
+}
+
+function flip7ReleaseWakeLock() {
+  if (!flip7WakeLock) return;
+  var lock = flip7WakeLock;
+  flip7WakeLock = null;
+  lock.release().catch(function () {});
+}
+
 function setupFlip7() {
   flip7State = flip7LoadState();
   flip7Render();
   flip7RenderHistory();
+  flip7RequestWakeLock();
 
   document.getElementById('flip7-add-player').addEventListener('click', function () {
     var rounds = flip7RoundCount();
@@ -334,8 +371,9 @@ function setupFlip7() {
   });
 
   document.getElementById('flip7-new-game').addEventListener('click', function () {
+    var names = flip7State.players.map(function (player) { return player.name; });
     if (flip7HasScores(flip7State)) flip7ArchiveCurrent();
-    flip7State = flip7DefaultState();
+    flip7State = flip7FreshState(names);
     flip7SaveCurrent();
     flip7Render();
     flip7RenderHistory();
@@ -405,6 +443,11 @@ function setupFlip7() {
   });
 
   window.addEventListener('resize', flip7UpdateScrollHint);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') flip7RequestWakeLock();
+  });
+  window.addEventListener('pagehide', flip7ReleaseWakeLock);
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(function () {});

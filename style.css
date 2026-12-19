@@ -1604,6 +1604,34 @@ a:hover {
   font-size: 0.78rem;
 }
 
+.flip7-wake-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.flip7-wake-status::before {
+  content: '●';
+  font-size: 0.6rem;
+  color: var(--text-dim);
+}
+
+.flip7-wake-status.flip7-wake-active {
+  color: var(--amber);
+}
+
+.flip7-wake-status.flip7-wake-active::before {
+  color: var(--amber);
+  text-shadow: 0 0 6px var(--amber-glow);
+}
+
+.flip7-wake-status[hidden] {
+  display: none;
+}
+
 .flip7-table-wrap {
   width: 100%;
   max-width: 100%;
@@ -1731,6 +1759,8 @@ a:hover {
 
 .flip7-score {
   width: 58px;
+  font-size: 1rem;
+  padding: 0.25rem 0.35rem;
   text-align: right;
   -moz-appearance: textfield;
   appearance: textfield;
@@ -1974,6 +2004,10 @@ a:hover {
     padding: 0.5rem 0.75rem;
   }
 
+  .flip7-wake-status {
+    width: 100%;
+  }
+
   .flip7-table {
     min-width: 480px;
     font-size: 0.75rem;
@@ -1995,6 +2029,8 @@ a:hover {
 
   .flip7-score {
     width: 52px;
+    font-size: 0.95rem;
+    padding: 0.25rem 0.3rem;
   }
 
   .flip7-progress {
