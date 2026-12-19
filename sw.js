@@ -1,4 +1,4 @@
-const CACHE = 'feuerjus-v1';
+const CACHE = 'feuerjus-v4';
 
 const PRECACHE = [
   '/',
@@ -8,6 +8,9 @@ const PRECACHE = [
   '/tools.html',
   '/knowledge.html',
   '/projects.html',
+  '/flip7/',
+  '/flip7/index.html',
+  '/flip7/flip7.js',
   '/pictures/logo_pwa.png',
   '/manifest.json'
 ];
