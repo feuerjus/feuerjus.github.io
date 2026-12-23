@@ -134,13 +134,18 @@ function flip7RenderResult(result) {
     + ' (' + result.max + ')';
 }
 
-function flip7ProgressHtml(total) {
+function flip7PlayerTotalHtml(total) {
   var pct = Math.min(100, Math.max(0, (total / FLIP7_TARGET) * 100));
-  return '<div class="flip7-progress' + (total >= FLIP7_TARGET ? ' flip7-progress-done' : '') + '"'
+  return '<div class="flip7-player-total">'
+    + '<div class="flip7-player-total-line">'
+    + '<span class="flip7-total-value">' + total + '</span>'
+    + '<span class="flip7-total-target">/' + FLIP7_TARGET + '</span>'
+    + '</div>'
+    + '<div class="flip7-progress' + (total >= FLIP7_TARGET ? ' flip7-progress-done' : '') + '"'
     + ' role="progressbar" aria-valuemin="0" aria-valuemax="' + FLIP7_TARGET
     + '" aria-valuenow="' + total + '">'
     + '<div class="flip7-progress-fill" style="width:' + pct + '%"></div>'
-    + '</div><span class="flip7-progress-label">' + total + '/' + FLIP7_TARGET + '</span>';
+    + '</div></div>';
 }
 
 function flip7UpdateScrollHint() {
@@ -162,7 +167,7 @@ function flip7Render() {
       + '<button type="button" class="flip7-remove" data-action="remove-round" data-round="'
       + r + '" aria-label="remove round ' + (r + 1) + '">x</button></th>';
   }
-  headHtml += '<th>total</th></tr>';
+  headHtml += '</tr>';
   headEl.innerHTML = headHtml;
 
   var totals = flip7State.players.map(flip7Total);
@@ -173,10 +178,14 @@ function flip7Render() {
     var name = flip7EscapeHtml(player.name);
 
     bodyHtml += '<tr>';
-    bodyHtml += '<td class="flip7-name-cell"><input type="text" class="flip7-name" data-player="'
+    bodyHtml += '<td class="flip7-name-cell">'
+      + '<input type="text" class="flip7-name" data-player="'
       + pi + '" value="' + name + '" aria-label="player name">'
+      + '<div class="flip7-player-meta">'
+      + flip7PlayerTotalHtml(totals[pi])
       + '<button type="button" class="flip7-remove" data-action="remove-player" data-player="'
-      + pi + '" aria-label="remove ' + name + '">x</button></td>';
+      + pi + '" aria-label="remove ' + name + '">x</button>'
+      + '</div></td>';
 
     player.scores.forEach(function (score, ri) {
       bodyHtml += '<td class="flip7-score-cell" data-player="' + pi + '">'
@@ -186,9 +195,6 @@ function flip7Render() {
         + name + ' in round ' + (ri + 1) + '"></td>';
     });
 
-    bodyHtml += '<td class="flip7-total">'
-      + '<span class="flip7-total-value">' + totals[pi] + '</span>'
-      + flip7ProgressHtml(totals[pi]) + '</td>';
     bodyHtml += '</tr>';
   });
 
@@ -201,12 +207,11 @@ function flip7RefreshTotals() {
   var totals = flip7State.players.map(flip7Total);
   var result = flip7WinnerInfo(totals, flip7State.players);
 
-  document.querySelectorAll('#flip7-body .flip7-total').forEach(function (cell, i) {
+  document.querySelectorAll('#flip7-body .flip7-player-total').forEach(function (cell, i) {
     var total = typeof totals[i] === 'undefined' ? 0 : totals[i];
     var valueEl = cell.querySelector('.flip7-total-value');
     var bar = cell.querySelector('.flip7-progress');
     var fill = cell.querySelector('.flip7-progress-fill');
-    var label = cell.querySelector('.flip7-progress-label');
 
     if (valueEl) valueEl.textContent = total;
     if (bar) {
@@ -214,7 +219,6 @@ function flip7RefreshTotals() {
       bar.classList.toggle('flip7-progress-done', total >= FLIP7_TARGET);
     }
     if (fill) fill.style.width = Math.min(100, (total / FLIP7_TARGET) * 100) + '%';
-    if (label) label.textContent = total + '/' + FLIP7_TARGET;
   });
 
   flip7RenderResult(result);
@@ -368,6 +372,8 @@ function setupFlip7() {
     });
     flip7SaveCurrent();
     flip7Render();
+    var wrap = document.querySelector('.flip7-table-wrap');
+    if (wrap) wrap.scrollLeft = wrap.scrollWidth;
   });
 
   document.getElementById('flip7-new-game').addEventListener('click', function () {
@@ -380,6 +386,10 @@ function setupFlip7() {
   });
 
   var table = document.getElementById('flip7-table');
+  table.addEventListener('focusin', function (e) {
+    if (e.target.classList.contains('flip7-score')) e.target.select();
+  });
+
   table.addEventListener('input', function (e) {
     var el = e.target;
     var pi = parseInt(el.dataset.player, 10);
