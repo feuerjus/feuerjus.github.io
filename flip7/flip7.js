@@ -419,10 +419,15 @@ function setupFlip7() {
 
     if (btn.dataset.action === 'remove-player') {
       if (flip7State.players.length <= 1) return;
-      flip7State.players.splice(parseInt(btn.dataset.player, 10), 1);
+      var playerIndex = parseInt(btn.dataset.player, 10);
+      var player = flip7State.players[playerIndex];
+      var playerLabel = player && player.name ? player.name : 'player ' + (playerIndex + 1);
+      if (!window.confirm('delete player "' + playerLabel + '"? all points for this player will be removed.')) return;
+      flip7State.players.splice(playerIndex, 1);
     } else if (btn.dataset.action === 'remove-round') {
       if (flip7RoundCount() <= 1) return;
       var round = parseInt(btn.dataset.round, 10);
+      if (!window.confirm('delete round ' + (round + 1) + '? all scores in this round will be removed.')) return;
       flip7State.players.forEach(function (player) {
         player.scores.splice(round, 1);
       });
