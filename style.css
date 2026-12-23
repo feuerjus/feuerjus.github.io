@@ -1915,6 +1915,13 @@ a:hover {
   color: var(--amber-dim);
 }
 
+.flip7-history-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+}
+
 .flip7-history-btn {
   padding: 0.35rem 0.8rem;
   font-size: 0.75rem;
@@ -2017,10 +2024,14 @@ a:hover {
 
   .flip7-actions .calc-btn,
   .flip7-history-btn {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-height: 44px;
     padding: 0.5rem 0.75rem;
     font-size: 0.85rem;
+  }
+
+  .flip7-history-actions {
+    flex: 1 1 100%;
   }
 
   .flip7-wake-status {

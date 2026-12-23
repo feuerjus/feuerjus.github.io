@@ -293,8 +293,10 @@ function flip7RenderHistory() {
 
     html += '<div class="flip7-history-item">'
       + '<span class="flip7-history-info">' + info + '</span>'
+      + '<div class="flip7-history-actions">'
       + '<button type="button" class="calc-btn flip7-history-btn" data-action="load" data-id="' + id + '">load</button>'
       + '<button type="button" class="calc-btn flip7-history-btn" data-action="delete" data-id="' + id + '">delete</button>'
+      + '</div>'
       + '</div>';
   });
   el.innerHTML = html;
