@@ -1136,58 +1136,82 @@ a:hover {
   display: none;
 }
 
-/* ---- Phonetic Alphabet Table ---- */
-.phonetic-table {
+/* ---- SI Prefix Table ---- */
+.prefix-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-color: var(--amber-dim) var(--bg);
+  scrollbar-width: thin;
+}
+
+.prefix-table {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font);
   font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.phonetic-table thead th {
+.prefix-table thead th {
   text-align: left;
   padding: 0.6rem 0.75rem;
   color: var(--amber);
   border-bottom: 1px solid var(--border);
   font-weight: 700;
   font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  white-space: nowrap;
 }
 
-.phonetic-table thead th::before {
+.prefix-table thead th::before {
   content: '# ';
   color: var(--amber-dim);
   font-weight: 400;
 }
 
-.phonetic-table tbody td {
-  padding: 0.5rem 0.75rem;
+.prefix-table tbody td {
+  padding: 0.4rem 0.75rem;
   border-bottom: 1px solid var(--border);
   color: var(--text);
   font-weight: 500;
+  white-space: nowrap;
   transition: background 0.15s;
 }
 
-.phonetic-table tbody tr:hover td {
+.prefix-table tbody tr:hover td {
   background: var(--surface-hover);
 }
 
-.phonetic-table .col-letter {
-  font-weight: 700;
-  color: var(--amber);
-  font-size: 0.95rem;
-  width: 3rem;
-}
-
-.phonetic-table .col-word {
+.prefix-table .col-name {
   font-weight: 600;
   color: var(--text-bright);
 }
 
-.phonetic-table .col-pron {
-  color: var(--text-dim);
-  font-size: 0.78rem;
+.prefix-table .col-symbol {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.prefix-table .col-power {
+  color: var(--amber);
+}
+
+.prefix-table sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+.prefix-table tbody tr.prefix-base td {
+  background: var(--amber-glow);
+  border-top: 1px solid var(--amber-dim);
+  border-bottom: 1px solid var(--amber-dim);
+  color: var(--text-bright);
+  font-weight: 700;
+}
+
+.prefix-table tbody tr.prefix-base .col-symbol,
+.prefix-table tbody tr.prefix-base .col-power {
+  color: var(--amber);
 }
 
 /* ---- Footer ---- */
@@ -2029,8 +2053,84 @@ a:hover {
     flex-direction: column;
   }
 
-  .phonetic-table {
+  .prefix-table {
+    font-size: 0.8rem;
+  }
+
+  .prefix-table-wrap {
+    overflow-x: visible;
+  }
+
+  .prefix-table thead {
+    display: none;
+  }
+
+  .prefix-table,
+  .prefix-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .prefix-table tbody tr {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: baseline;
+    column-gap: 0.6rem;
+    padding: 0.4rem 0.35rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .prefix-table tbody td {
+    display: block;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .prefix-table tbody tr:hover {
+    background: var(--surface-hover);
+  }
+
+  .prefix-table tbody tr:hover td {
+    background: none;
+  }
+
+  .prefix-table .col-name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .prefix-table .col-symbol {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 1.5em;
+  }
+
+  .prefix-table .col-power {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .prefix-table .col-decimal {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 0.15rem;
     font-size: 0.75rem;
+    color: var(--text-dim);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .prefix-table tbody tr.prefix-base {
+    background: var(--amber-glow);
+    border-top: 1px solid var(--amber-dim);
+    border-bottom: 1px solid var(--amber-dim);
+  }
+
+  .prefix-table tbody tr.prefix-base td {
+    background: transparent;
+    border: none;
   }
 
   .fuel-table {
