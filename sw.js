@@ -1,4 +1,4 @@
-const CACHE = 'feuerjus-v8';
+const CACHE = 'feuerjus-v9';
 
 const PRECACHE = [
   '/',
@@ -12,7 +12,9 @@ const PRECACHE = [
   '/flip7/index.html',
   '/flip7/flip7.js',
   '/pictures/logo_pwa.png',
-  '/manifest.json'
+  '/manifest.json',
+  '/fonts/fira-code-latin.woff2',
+  '/fonts/fira-code-symbols.woff2'
 ];
 
 self.addEventListener('install', function (event) {
