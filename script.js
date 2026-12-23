@@ -331,7 +331,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ---- PWA ---- */
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(function () {});
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function (registration) {
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          registration.update().catch(function () {});
+        }
+      });
+    }).catch(function () {});
   }
 
   var deferredPrompt = null;
