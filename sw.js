@@ -1,4 +1,4 @@
-const CACHE = 'feuerjus-v6';
+const CACHE = 'feuerjus-v7';
 
 const PRECACHE = [
   '/',
